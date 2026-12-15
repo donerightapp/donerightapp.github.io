@@ -17,7 +17,7 @@
   // PLANNED 67 moving day (yyyy-MM-dd, Eastern; must match web.moveDate in licensees/gai.json, tools/build.py checks).
   // From that day the icon opens the website instead of the Apps Script app. Empty = no move planned.
   var MOVE = "";
-  if (MOVE && new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }) >= MOVE) GO = "/app/";
+  if (MOVE && new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }) >= MOVE) GO = "/gai/";
   if (/[?&]go=1/.test(location.search)) location.replace(GO);
 </script>
 <style>
