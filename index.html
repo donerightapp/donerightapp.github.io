@@ -48,7 +48,9 @@
 <script>
   if (!/[?&]go=1/.test(location.search)) {
     document.getElementById("setup").hidden = false;
-    document.getElementById("open").href = GO;
+    // Adam 2026-12-18 (Josh got "unable to open the file" through the account chooser): the button opens the website now;
+    // the home-screen icon (?go=1) keeps GO until moving day.
+    document.getElementById("open").href = "/gai/";
     history.replaceState(null, "", location.pathname + "?go=1");
   }
 </script>
