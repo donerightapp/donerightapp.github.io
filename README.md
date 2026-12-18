@@ -6,3 +6,5 @@ Home-screen launcher for GAI Done Right (Georgia Insulation's QA/QC app). The pa
 - Open the link in Safari, tap Share → Add to Home Screen. The page rewrites its own address to `?go=1`, which is what the home-screen icon saves, so the icon goes straight to the app.
 
 © 2026 Adam Butson. Code for the app is in a private repo.
+
+GAI site: gai/index.html is copied from AdamButson/gaiqaqc web/index.html on each Live release (0.15.71).
