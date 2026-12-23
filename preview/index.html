@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Done Right: job packets and QC for field crews</title>
+<meta name="description" content="Done Right puts a job packet on every crew's phone: photos, checklist and materials. The office gets a PDF, and inspectors score the work. Request a demo.">
+<meta name="theme-color" content="#172a4a">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../icon-32.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<script>
+  // TEST COPY at /preview/ (Adam 2026-12-22): the real address stays the crew setup page until he says go. Sign in goes to / here (it will be /start/).
+  // Home-screen icons save this address with ?go=1 (crew setup page, now at /start/; Android manifest start_url ./?go=1),
+  // so an icon still goes straight to the app. Everyone else sees the landing page. Same lines as start/index.html.
+  var APP = "https://script.google.com/a/macros/georgiainsulation.com/s/AKfycby52tiI4Q4fM6bqsqtZ1JeJh9RLqwiPFdmct0duYBMmK0FvapwofzRSK1zKcBvDngH5/exec";
+  var GO = "https://accounts.google.com/AccountChooser?continue=" + encodeURIComponent(APP) + "&hd=georgiainsulation.com";
+  // PLANNED 67 moving day (yyyy-MM-dd, Eastern; must match web.moveDate in licensees/gai.json and start/index.html, tools/build.py checks).
+  var MOVE = "";
+  if (MOVE && new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" }) >= MOVE) GO = "/gai/";
+  if (/[?&]go=1/.test(location.search)) location.replace(GO);
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--navy:#172a4a;--green:#228b54;--green-hi:#3fbf7a;
+--bg:light-dark(#ffffff,#0e1626);--alt:light-dark(#f2f5f9,#131d31);--ink:light-dark(#14161a,#eef1f6);--muted:light-dark(#525b68,#a7b1c2);--line:light-dark(#dde3ea,#26324a);
+--app:#f5f4f2;--card:#fff;--fg:#1b1a19;--amuted:#6b6763;--pass:#1f7a45;--pass-soft:#e2f2e8;--warn:#a96200;--warn-soft:#fbefdc;--fail:#c0262d;--fail-soft:#fbe4e5;--meet:#3d5a80;--meet-soft:#e4ebf4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Montserrat,Inter,system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,6vw,54px);font-weight:800}
+h2{font-size:clamp(28px,4.2vw,42px);font-weight:800}
+h3{font-size:21px;font-weight:700}
+p{margin:0}
+a{color:inherit}
+.band{padding-block:clamp(44px,6vw,88px);padding-left:max(5vw,18px,env(safe-area-inset-left,0px));padding-right:max(5vw,18px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;text-decoration:none;font-size:16px;border:2px solid transparent;cursor:pointer;font-family:inherit}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--green-hi);outline-offset:3px}
+.go{background:var(--green);color:#fff}
+.go:hover{background:#1c7848}
+.ghost{border-color:rgba(255,255,255,.45);color:#fff;background:transparent}
+
+/* nav + hero */
+.hero{background:var(--navy);color:#fff;padding-top:18px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 19px/0.95 Montserrat,sans-serif}
+.logo svg{width:38px;height:38px;flex:none}
+.logo b{color:var(--green-hi);font-weight:800}
+nav .links{display:flex;gap:20px;align-items:center;font-size:15px}
+nav .links a{text-decoration:none;opacity:.85}
+nav .links a:hover{opacity:1}
+@media(max-width:560px){nav .links .hide{display:none}}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,64px);align-items:center;margin-top:clamp(28px,5vw,56px)}
+@media(max-width:820px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:clamp(17px,2vw,19px);color:#d3dbe8;margin-top:18px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.built{margin-top:26px;font-size:15px;color:#b9c4d6;display:flex;gap:10px;align-items:center}
+.built svg{flex:none}
+
+/* phone mock */
+.phone{width:min(330px,100%);margin:0 auto;background:#0b1220;border-radius:40px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.35),inset 0 0 0 2px #2a3550}
+.screen{background:var(--app);color:var(--fg);border-radius:30px;overflow:hidden;font-size:14px;line-height:1.4}
+.abar{background:var(--navy);color:#fff;padding:14px 16px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:600}
+.abar small{font-weight:500;opacity:.75;font-size:12.5px}
+.abody{padding:12px;display:grid;gap:10px}
+.c{background:var(--card);border-radius:14px;padding:12px 13px;box-shadow:0 1px 0 #e4e1dd}
+.c .t{font-weight:600}
+.c .s{color:var(--amuted);font-size:13px}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.p-ok{background:var(--pass-soft);color:var(--pass)}
+.p-warn{background:var(--warn-soft);color:var(--warn)}
+.p-fail{background:var(--fail-soft);color:var(--fail)}
+.p-meet{background:var(--meet-soft);color:var(--meet)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.ck{display:grid;gap:7px;margin-top:8px}
+.ck div{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.yn{display:flex;gap:4px;flex:none}
+.yn span{font-size:12px;font-weight:600;width:30px;text-align:center;padding:3px 0;border-radius:7px;background:#eeecea;color:var(--amuted)}
+.yn .y{background:var(--pass);color:#fff}
+.yn .n{background:var(--fail);color:#fff}
+.note{font-size:12.5px;color:var(--fail);background:var(--fail-soft);border-radius:8px;padding:5px 8px}
+.thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.th{aspect-ratio:1;border-radius:9px;position:relative;overflow:hidden}
+.th i{position:absolute;left:5px;bottom:4px;font-style:normal;font-size:11px;color:#fff;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.t1{background:linear-gradient(160deg,#c9a77a,#7d5c3a 70%)}
+.t1::after{content:"";position:absolute;inset:auto -10% 0 -10%;height:45%;background:repeating-linear-gradient(90deg,#5b4128 0 6px,#8a6845 6px 22px);transform:skewX(-20deg)}
+.t2{background:linear-gradient(170deg,#f3e6c4,#d9c48f)}
+.t2::after{content:"";position:absolute;left:38%;top:12%;width:14%;height:70%;background:linear-gradient(#3b3b3b,#9b9b9b);border-radius:3px}
+.t3{background:linear-gradient(160deg,#f7efd9,#e8d6a6 60%,#cfb57a)}
+.t3::before{content:"";position:absolute;inset:auto 0 0 0;height:40%;background:radial-gradient(ellipse at 30% 0,#fffaf0 0 35%,transparent 36%),radial-gradient(ellipse at 75% 10%,#fff6e3 0 30%,transparent 31%),#f1e3bf}
+.send{background:var(--navy);color:#fff;text-align:center;border-radius:12px;padding:12px;font-weight:600}
+.mockmark{font-size:13px;color:#9fb0c9;text-align:center;margin-top:12px}
+
+/* pain */
+.pain{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:34px}
+@media(max-width:760px){.pain{grid-template-columns:minmax(0,1fr)}}
+.pain div{border-top:3px solid var(--navy);padding-top:16px}
+:root[data-theme=dark] .pain div{border-top-color:var(--green-hi)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pain div{border-top-color:var(--green-hi)}}
+.pain p{color:var(--muted);margin-top:8px}
+.sub{color:var(--muted);font-size:18px;margin-top:14px;max-width:40em}
+
+/* steps */
+.alt{background:var(--alt)}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center;padding-block:clamp(28px,4vw,48px)}
+.step+.step{border-top:1px solid var(--line)}
+.step:nth-child(even) .txt{order:2}
+@media(max-width:820px){.step{grid-template-columns:minmax(0,1fr)}.step:nth-child(even) .txt{order:0}}
+.kick{color:var(--green);font-weight:600;font-size:15px;margin-bottom:10px}
+:root[data-theme=dark] .kick{color:var(--green-hi)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .kick{color:var(--green-hi)}}
+.txt p{color:var(--muted);margin-top:12px}
+.txt ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:9px}
+.txt li{padding-left:28px;position:relative}
+.txt li::before{content:"";position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.panel{background:var(--app);color:var(--fg);border-radius:22px;padding:14px;display:grid;gap:10px;max-width:440px;width:100%;margin:0 auto;box-shadow:0 18px 40px rgba(23,42,74,.14)}
+.ptitle{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;padding:2px 4px}
+.tl{display:grid;gap:0;margin-top:4px}
+.tl div{display:grid;grid-template-columns:86px 14px minmax(0,1fr);gap:10px;align-items:start;padding-bottom:12px;position:relative}
+.tl b{font-weight:600}
+.tl em{font-style:normal;color:var(--amuted);font-size:13px;display:block}
+.dot{width:14px;height:14px;border-radius:50%;background:var(--navy);margin-top:3px;position:relative}
+.tl div:not(:last-child) .dot::after{content:"";position:absolute;left:6px;top:14px;width:2px;height:40px;background:#cfd6e2}
+.tm{font-weight:600;font-variant-numeric:tabular-nums}
+.score{display:flex;align-items:center;gap:14px}
+.ring{width:72px;height:72px;border-radius:50%;background:conic-gradient(var(--pass) 0 94%,#e6e3df 0);display:grid;place-items:center;flex:none}
+.ring span{width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;font:800 22px Montserrat,sans-serif;color:var(--pass)}
+.bars{display:grid;gap:8px}
+.bars .bl{display:grid;grid-template-columns:76px minmax(0,1fr) 38px;gap:8px;align-items:center;font-size:13px}
+.bars .tr{height:8px;border-radius:9px;background:#e6e3df;overflow:hidden}
+.bars .tr i{display:block;height:100%;background:var(--pass)}
+.bars .tr i.w{background:var(--warn)}
+.stamp{font-size:12.5px;color:var(--amuted);display:flex;gap:8px;align-items:center}
+.stamp .th{width:46px;flex:none}
+
+/* around it */
+.around{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:30px}
+@media(max-width:900px){.around{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.around{grid-template-columns:minmax(0,1fr)}}
+.around div{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+.around p{color:var(--muted);margin-top:6px;font-size:15.5px}
+
+/* story */
+.story{background:var(--green);color:#fff}
+.sgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,64px);align-items:center}
+@media(max-width:820px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.story p{color:#e6f4ec;margin-top:16px;font-size:18px;max-width:36em}
+.facts{display:grid;gap:14px}
+.facts div{background:rgba(0,0,0,.14);border-radius:16px;padding:16px 18px;display:flex;align-items:baseline;gap:14px}
+.facts b{font:800 40px/1 Montserrat,sans-serif;flex:none;min-width:1.4em}
+.facts span{color:#e6f4ec}
+
+/* who */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.chips span{border:1.5px solid var(--line);border-radius:99px;padding:8px 16px;font-weight:500;background:var(--alt)}
+.roles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,32px);margin-top:40px}
+@media(max-width:760px){.roles{grid-template-columns:minmax(0,1fr)}}
+.roles div{border-left:3px solid var(--green);padding-left:16px}
+.roles p{color:var(--muted);margin-top:6px}
+
+/* demo */
+.demo{background:var(--navy);color:#fff;text-align:center}
+.demo p{color:#d3dbe8;margin:14px auto 0;max-width:34em;font-size:18px}
+.demo .cta{justify-content:center}
+form{max-width:720px;margin:28px auto 0;text-align:left}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+@media(max-width:600px){.fg{grid-template-columns:minmax(0,1fr)}}
+.fg label{display:grid;gap:6px;font-weight:600;font-size:15px;color:#e8edf5}
+.fg label i{font-style:normal;font-weight:400;color:#b9c4d6}
+.fg .wide{grid-column:1/-1}
+.fg .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.fg input,.fg select,.fg textarea{font:16px/1.4 Inter,system-ui,sans-serif;color:#14161a;background:#fff;border:2px solid #fff;border-radius:10px;padding:11px 12px;min-height:48px;width:100%}
+.fg input:focus-visible,.fg select:focus-visible,.fg textarea:focus-visible{outline:3px solid var(--green-hi);outline-offset:2px}
+.fg [aria-invalid=true]{border-color:#ff8a8e}
+.demo form .cta{justify-content:flex-start}
+.msg{margin-top:14px;font-size:16px;color:#fff;min-height:1.5em}
+.msg.bad{color:#ffb3b6}
+button[disabled]{opacity:.6;cursor:wait}
+footer{background:#0e1a30;color:#9fb0c9;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+footer .logo{color:#fff;font-size:15px}
+footer .logo svg{width:28px;height:28px}
+</style>
+</head>
+<body>
+
+<header class="hero band" style="padding-bottom:clamp(48px,7vw,96px)">
+ <div class="wrap">
+  <nav>
+   <a class="logo" href="#top" aria-label="Done Right home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#fff"/><path d="M11 20.5l6 6 12-13" fill="none" stroke="#172a4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>DONE<br><b>RIGHT</b></span>
+   </a>
+   <div class="links">
+    <a class="hide" href="#how">How it works</a>
+    <a class="hide" href="#who">Who it's for</a>
+    <a href="/">Sign in</a>
+    <a class="btn go" href="#demo" style="min-height:42px;padding:0 16px">Request a demo</a>
+   </div>
+  </nav>
+  <div class="hgrid" id="top">
+   <div>
+    <h1>The job got done. Can you show how?</h1>
+    <p class="lead">Done Right puts a job packet on every crew's phone: before and after photos, the checklist and the materials used. The office gets it as a PDF the moment it's sent, and your inspectors score the work against one standard.</p>
+    <div class="cta">
+     <a class="btn go" href="#demo">Request a demo</a>
+     <a class="btn ghost" href="#how">See how it works</a>
+    </div>
+    <p class="built"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#228b54"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Built by a branch manager at an insulation contractor. His crews use it every day.</p>
+   </div>
+   <div>
+    <div class="phone" role="img" aria-label="Done Right on a phone: a crew's job packet with checklist, photos and a Send packet button">
+     <div class="screen">
+      <div class="abar"><span>Job packet</span><small>Step 2 of 3</small></div>
+      <div class="abody">
+       <div class="c">
+        <div class="row"><span class="t">Job 20417 · Attic insulation</span><span class="pill p-warn">In progress</span></div>
+        <div class="s">418 Willow Bend Rd · Lead: Rhett K.</div>
+        <div class="row" style="margin-top:8px"><span class="pill p-ok">Before photo ✓</span><span class="s">Saved as you go</span></div>
+       </div>
+       <div class="c">
+        <div class="t">Checklist</div>
+        <div class="ck">
+         <div><span>Work area covered</span><span class="yn"><span class="y">Yes</span><span>No</span></span></div>
+         <div><span>Vents kept clear</span><span class="yn"><span class="y">Yes</span><span>No</span></span></div>
+         <div><span>Depth at target</span><span class="yn"><span>Yes</span><span class="n">No</span></span></div>
+         <div class="note">Back bedroom 2" short. Topping off tomorrow.</div>
+        </div>
+       </div>
+       <div class="c">
+        <div class="row"><span class="t">Photos</span><span class="s">6 of 7</span></div>
+        <div class="thumbs"><div class="th t1"><i>Before</i></div><div class="th t2"><i>Depth</i></div><div class="th t3"><i>After</i></div></div>
+       </div>
+       <div class="send">Send packet</div>
+      </div>
+     </div>
+    </div>
+    <p class="mockmark">Sample screen. Jobs, names and addresses are made up.</p>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band">
+ <div class="wrap">
+  <h2>Most shops find out how a job went when the customer calls back.</h2>
+  <p class="sub">Good crews do good work every day. The trouble is what reaches the office.</p>
+  <div class="pain">
+   <div><h3>Paperwork at day's end</h3><p>The crew fills it in from memory in the truck, if it gets filled in at all.</p></div>
+   <div><h3>Proof on someone's phone</h3><p>The photos that show the work sit in a camera roll the office never sees.</p></div>
+   <div><h3>An office that chases</h3><p>Calls and texts to learn what got done, what's left and who was there.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="how">
+ <div class="wrap">
+  <h2>One packet per job, from the crew's phone to a score.</h2>
+  <div class="steps" style="margin-top:12px">
+
+   <div class="step">
+    <div class="txt">
+     <div class="kick">The crew packet</div>
+     <h3 style="font-size:clamp(22px,2.6vw,28px)">Each crew opens today's jobs and fills one packet per visit.</h3>
+     <p>The packet starts from the work order, so the job, address and scope are already there. The crew works through the checklist, logs the materials and takes the photos the job calls for.</p>
+     <ul>
+      <li>Any "No" needs a note, so problems get explained, not skipped.</li>
+      <li>It saves as they go, so a dead phone or a bad signal doesn't lose the day's work.</li>
+      <li>Crew screens switch between English and Spanish. What the office gets stays in English.</li>
+     </ul>
+    </div>
+    <div class="panel" role="img" aria-label="My jobs list on a crew phone with three jobs for today">
+     <div class="ptitle"><span>My jobs</span><span class="pill p-meet">Today</span></div>
+     <div class="c"><div class="row"><span class="t">Job 20417</span><span class="pill p-warn">In progress</span></div><div class="s">418 Willow Bend Rd · Stop 1</div></div>
+     <div class="c"><div class="row"><span class="t">Job 20421</span><span class="pill p-meet">Ready for crew</span></div><div class="s">72 Harlow Ct · Stop 2</div></div>
+     <div class="c"><div class="row"><span class="t">Job 20398</span><span class="pill p-ok">Crew packet in</span></div><div class="s">1150 Pine Hollow Dr · Yesterday</div></div>
+    </div>
+   </div>
+
+   <div class="step">
+    <div class="txt">
+     <div class="kick">Photos that keep time</div>
+     <h3 style="font-size:clamp(22px,2.6vw,28px)">The photos show what was done and when.</h3>
+     <p>Done Right reads when each photo was taken, not when it was added. So even a packet filled out at the end of the day shows when the crew arrived, when the work was done and when they left.</p>
+     <ul>
+      <li>A "Before photo" button on today's jobs, first thing on arrival.</li>
+      <li>The same photo can't be used twice on one packet.</li>
+      <li>Lost photos can be pulled back into the packet from storage.</li>
+     </ul>
+    </div>
+    <div class="panel" role="img" aria-label="Job timeline built from photo times: started, arrived, work done, left">
+     <div class="ptitle"><span>Job 20417 · Timeline</span><span class="pill p-ok">Crew packet in</span></div>
+     <div class="c">
+      <div class="tl">
+       <div><span class="tm">7:52 AM</span><span class="dot"></span><span><b>Started</b><em>Packet opened</em></span></div>
+       <div><span class="tm">8:05 AM</span><span class="dot"></span><span><b>Arrived</b><em>From the Before photo</em></span></div>
+       <div><span class="tm">11:40 AM</span><span class="dot"></span><span><b>Work done</b><em>From the depth photo</em></span></div>
+       <div><span class="tm">12:10 PM</span><span class="dot"></span><span><b>Left</b><em>From the After photo</em></span></div>
+      </div>
+     </div>
+     <div class="thumbs"><div class="th t1"><i>Before</i></div><div class="th t2"><i>Depth</i></div><div class="th t3"><i>After</i></div></div>
+    </div>
+   </div>
+
+   <div class="step">
+    <div class="txt">
+     <div class="kick">The QC check</div>
+     <h3 style="font-size:clamp(22px,2.6vw,28px)">Inspectors score the work on site, against one standard.</h3>
+     <p>An inspection is a pass, fail or N/A for each item, with a note and photos where needed. The job site photo is stamped with when it was taken and when it was added, so the visit date can be checked. Submitting makes a PDF and adds it to the log.</p>
+     <ul>
+      <li>Scores by crew and by section show who's strong and what keeps failing.</li>
+      <li>Crew grades over time, with callbacks counted against the job.</li>
+     </ul>
+    </div>
+    <div class="panel" role="img" aria-label="QC inspection result with a score of 94 and section bars">
+     <div class="ptitle"><span>Inspection · Job 20398</span><span class="pill p-ok">Pass with corrections</span></div>
+     <div class="c score">
+      <div class="ring"><span>94</span></div>
+      <div><div class="t">Score 94</div><div class="s">Inspector: Mira S. · Lead: Owen T.</div><div class="s">1 item fixed on site</div></div>
+     </div>
+     <div class="c bars">
+      <div class="bl"><span>Prep</span><span class="tr"><i style="width:100%"></i></span><span>6/6</span></div>
+      <div class="bl"><span>Install</span><span class="tr"><i class="w" style="width:90%"></i></span><span>9/10</span></div>
+      <div class="bl"><span>Clean-up</span><span class="tr"><i style="width:100%"></i></span><span>4/4</span></div>
+     </div>
+     <div class="c stamp"><span class="th t1"></span><span>Job site photo · taken 2:14 PM, added 2:15 PM</span></div>
+    </div>
+   </div>
+
+  </div>
+
+  <h3 style="margin-top:clamp(36px,5vw,56px);font-size:clamp(22px,2.6vw,28px)">And the office sees all of it.</h3>
+  <div class="around">
+   <div><h3>Work orders in once</h3><p>Upload the work order PDF or a photo of it, and the job details fill in.</p></div>
+   <div><h3>Tomorrow, the day before</h3><p>Each crew gets an email the afternoon before with their next day's jobs, addresses and notes.</p></div>
+   <div><h3>Packets in, by email</h3><p>Each packet lands as a PDF with the branch office. Two crews on one job make one combined packet.</p></div>
+   <div><h3>Missing packets</h3><p>One list of jobs with no packet yet, including ones a crew started and never sent.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band story">
+ <div class="wrap sgrid">
+  <div>
+   <h2>Built by a branch manager, used on real crews.</h2>
+   <p>Done Right started as one branch manager's answer to his own problem: crews doing good work with nothing to show for it, and an office chasing paperwork. He built it for the spray foam, blown-in and batt crews at an insulation contractor, and it runs their days now.</p>
+   <p>Most of what's in it came from a real job: a packet that didn't send, two crews on one house, photos nobody could find.</p>
+  </div>
+  <div class="facts">
+   <div><b>3</b><span>kinds of crew on one app, each with its own packet</span></div>
+   <div><b>2</b><span>languages on crew screens, English and Spanish</span></div>
+   <div><b>1</b><span>packet per job visit, in the office's inbox</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="who">
+ <div class="wrap">
+  <h2>For any crew that works at a customer's place.</h2>
+  <p class="sub">If the office needs to know what was done, who did it and whether it was done right, Done Right fits.</p>
+  <div class="chips"><span>Insulation</span><span>Pest control</span><span>HVAC</span><span>Roofing</span><span>Plumbing</span><span>Restoration</span><span>Cleaning</span><span>Landscaping</span></div>
+  <div class="roles">
+   <div><h3>Crews</h3><p>Today's jobs on their phone, one packet per visit, photos and checklist. Sign in with a PIN on a shared crew login.</p></div>
+   <div><h3>Office</h3><p>Work orders in, packets in, missing packets out. Change a lead or a date in a tap.</p></div>
+   <div><h3>Managers</h3><p>Today's jobs at a glance, inspections and scores, and every job's paperwork in one place.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band demo" id="demo">
+ <div class="wrap">
+  <h2>See it on your own jobs.</h2>
+  <p>Tell us a little about your crews, and we'll walk you through a day in Done Right.</p>
+  <form id="df" novalidate>
+   <div class="fg">
+    <label>Your name<input id="d-name" name="name" autocomplete="name" required></label>
+    <label>Company<input id="d-company" name="company" autocomplete="organization" required></label>
+    <label>Email<input id="d-email" name="email" type="email" autocomplete="email" required></label>
+    <label>Phone <i>(optional)</i><input id="d-phone" name="phone" type="tel" autocomplete="tel"></label>
+    <label>Number of crews<select id="d-crews" name="crews"><option value="">Pick one</option><option>1 to 2</option><option>3 to 5</option><option>6 to 10</option><option>11 or more</option></select></label>
+    <label>What you do<input id="d-trade" name="trade" placeholder="Insulation, pest control, HVAC..."></label>
+    <label class="wide">Anything we should know? <i>(optional)</i><textarea id="d-note" name="note" rows="3"></textarea></label>
+    <label class="hp" aria-hidden="true">Website<input id="d-website" name="website" tabindex="-1" autocomplete="off"></label>
+   </div>
+   <div class="cta"><button class="btn go" id="demoBtn" type="submit">Request a demo</button></div>
+   <p class="msg" id="dmsg" role="status" aria-live="polite"></p>
+  </form>
+ </div>
+</section>
+
+<footer class="band" style="padding-block:28px">
+ <div class="wrap">
+  <span class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#fff"/><path d="M11 20.5l6 6 12-13" fill="none" stroke="#172a4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>DONE <b>RIGHT</b></span></span>
+  <span>© 2026 Done Right · donerightapp.org</span>
+ </div>
+</footer>
+
+<script>
+{
+ // Demo requests: tools/demo (Apps Script) adds a row to the "Done Right demo requests" sheet and emails adam@donerightapp.org.
+ // Fill DEMO_URL with the /exec link from Actions -> Deploy -> demo. Empty = not connected: the form sends nothing.
+ const DEMO_URL = '';
+ const f=document.getElementById('df'),m=document.getElementById('dmsg'),b=document.getElementById('demoBtn'),t0=Date.now();
+ const say=(x,bad)=>{m.textContent=x;m.className='msg'+(bad?' bad':'')};
+ f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(f).entries());
+  for(const k in d)d[k]=String(d[k]).trim();
+  const need=[['name',d.name],['company',d.company],['email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)]];
+  let first=null;
+  for(const [k,ok] of need){const el=document.getElementById('d-'+k);el.setAttribute('aria-invalid',ok?'false':'true');if(!ok&&!first)first=el}
+  if(first){say('Please add your name, company and a working email.',true);first.focus();return}
+  if(d.website||Date.now()-t0<2500){say('Thanks. We got your request.');f.reset();return}
+  if(!DEMO_URL){say('Demo requests are not connected yet, so nothing was sent.',true);return}
+  d.page=location.href.split('#')[0];
+  b.disabled=true;say('Sending...');
+  fetch(DEMO_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams(d)})
+   .then(()=>{f.reset();say('Thanks, '+d.name.split(' ')[0]+'. We got your request and will reach out to set up a time.')})
+   .catch(()=>say('That didn\'t go through. Check your connection and try again.',true))
+   .finally(()=>{b.disabled=false});
+ });
+}
+</script>
+</body>
+</html>

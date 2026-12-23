@@ -10,6 +10,9 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
 <script>
+  // Hidden phone tag (Adam 2026-12-22, before the landing page takes this address): marks every phone that opens this page,
+  // so the landing page can later treat those phones exactly as this page does. Nothing visible, no change to where anything goes.
+  try { localStorage.setItem("dr-crew", JSON.stringify({ at: Date.now(), go: /[?&]go=1/.test(location.search) ? 1 : 0, ref: document.referrer ? 1 : 0 })); } catch (e) {}
   var APP = "https://script.google.com/a/macros/georgiainsulation.com/s/AKfycby52tiI4Q4fM6bqsqtZ1JeJh9RLqwiPFdmct0duYBMmK0FvapwofzRSK1zKcBvDngH5/exec";
   // Go through Google's account chooser for georgiainsulation.com, so a phone whose
   // default Google account is personal still opens the app (passes straight through when already on GAI).
