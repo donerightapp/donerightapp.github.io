@@ -406,7 +406,7 @@ footer .logo svg{width:28px;height:28px}
 {
  // Demo requests: tools/demo (Apps Script) adds a row to the "Done Right demo requests" sheet and emails adam@donerightapp.org.
  // Fill DEMO_URL with the /exec link from Actions -> Deploy -> demo. Empty = not connected: the form sends nothing.
- const DEMO_URL = '';
+ const DEMO_URL = 'https://script.google.com/macros/s/AKfycbzChWk2puNhjpRQHF_8szA4ndzxm8p6fhH5Ka_B-9MRQTLoHhgYhM3La0I-MMx8lW6I/exec';
  const f=document.getElementById('df'),m=document.getElementById('dmsg'),b=document.getElementById('demoBtn'),t0=Date.now();
  const say=(x,bad)=>{m.textContent=x;m.className='msg'+(bad?' bad':'')};
  f.addEventListener('submit',e=>{
